@@ -570,8 +570,8 @@ function mergeHH(){hh=new Map(hhR);hhAud=new Set(hhAR);
  renderMan()}
 function renderMan(){const el=$('mkList');if(!el)return;const ids=[...man.keys()].filter(i=>falt.has(i));
  if(!ids.length){el.innerHTML='Os IDs marcados aqui saem da gaiola na hora e contam em “Achados no HH”. Ficam salvos só neste aparelho.';return}
- const ult=ids.slice(-40).reverse();
- el.innerHTML=`<b>${ids.length}</b> marcado${ids.length>1?'s':''} neste aparelho: `+ult.map(i=>{const p=place.get(i);return `<span class="mkc">${esc(i)}${p?' · '+esc(p.g):''}<button type="button" title="Desfazer" data-unmk="${esc(i)}">✕</button></span>`}).join('')+(ids.length>40?` <em>+${ids.length-40}</em>`:'')+` <button type="button" class="mini" id="mkUndoAll">Desfazer todos</button>`;
+ const ult=ids.slice(-40).reverse(),rt=i=>(falt.get(i)||{}).route||'';
+ el.innerHTML=`<b>${ids.length}</b> marcado${ids.length>1?'s':''} neste aparelho: `+ult.map(i=>{const p=place.get(i);return `<span class="mkc">${esc(i)}${rt(i)?' · <b>'+esc(rt(i))+'</b>':''}${p?' · '+esc(p.g):''}<button type="button" title="Desfazer" data-unmk="${esc(i)}">✕</button></span>`}).join('')+(ids.length>40?` <em>+${ids.length-40}</em>`:'')+` <button type="button" class="mini" id="mkUndoAll">Desfazer todos</button>`;
  el.querySelectorAll('[data-unmk]').forEach(b=>b.onclick=()=>{man.delete(b.dataset.unmk);saveMan();mergeHH();render();note('Desfeito: '+b.dataset.unmk+' voltou para a lista.')});
  const ua=$('mkUndoAll');if(ua)ua.onclick=()=>{if(!confirm('Desfazer todos os achados marcados neste aparelho?'))return;man=new Map();saveMan();mergeHH();render();note('Achados marcados à mão foram desfeitos.')}}
 function markFound(){const raw=$('mkIn').value;if(!raw.trim())return;
@@ -579,7 +579,7 @@ function markFound(){const raw=$('mkIn').value;if(!raw.trim())return;
  const h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});let ok=[],fora=[],semG=[],ja=[];
  for(const id of ids){if(!falt.has(id)){fora.push(id);continue}if(hh.has(id)){ja.push(id);continue}if(!place.has(id))semG.push(id);man.set(id,{h});ok.push(id)}
  saveMan();mergeHH();render();$('mkIn').value='';
- let m=[];if(ok.length)m.push(`✓ ${ok.length} marcado${ok.length>1?'s':''} como achado${ok.length>1?'s':''}`+(ok.length===1&&place.get(ok[0])?' ('+place.get(ok[0]).g+')':''));
+ let m=[];if(ok.length)m.push(`✓ ${ok.length} marcado${ok.length>1?'s':''} como achado${ok.length>1?'s':''}`+(ok.length<=3?' — '+ok.map(i=>{const r=(falt.get(i)||{}).route,p=place.get(i);return i+': rota '+(r||'sem rota no arquivo')+(p?' · '+p.g:'')}).join(' | '):''));
  if(ja.length)m.push(`${ja.length} já estava${ja.length>1?'m':''} achado${ja.length>1?'s':''}`);
  if(semG.length)m.push(`${semG.length} não está em nenhuma gaiola da Stage Zone`);
  if(fora.length)m.push(`${fora.length} não está na lista de faltantes: ${fora.slice(0,3).join(', ')}${fora.length>3?'…':''}`);
